@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Follower Analyzer</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #e7e9ea;
+            --accent-color: #1d9bf0;
+            --card-bg: #16181c;
+            --border-color: #2f3336;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #71767b;
+            font-size: 18px;
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .lang-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .lang-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            background: var(--accent-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .step-content p {
+            margin: 0;
+            color: #71767b;
+        }
+
+        .code-block {
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #00ba7c;
+            overflow-x: auto;
+            position: relative;
+            height: 200px;
+            overflow-y: hidden;
+        }
+
+        .code-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, #000);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 20px;
+        }
+
+        .copy-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 12px rgba(29, 155, 240, 0.4);
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            color: #71767b;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* Hidden script content */
+        #script-content {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="language-toggle">
+        <button class="lang-btn active" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 id="title">Twitter Analizcisi</h1>
+            <div class="subtitle" id="subtitle">Takipçilerinizi analiz edin, filtreleyin ve yönetin.</div>
+        </header>
+
+        <div class="card">
+            <div class="code-block">
+                <pre id="code-preview">// Twitter Analyzer Script...</pre>
+                <div class="code-overlay">
+                    <button class="copy-btn" onclick="copyCode()" id="copy-btn">📋 Kodu Kopyala</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 id="how-to-title">Nasıl Kullanılır?</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3 id="step1-title">Takipçiler Sayfasına Git</h3>
+                    <p id="step1-desc">Twitter (X) hesabına gir ve "Takipçiler" sayfasına git.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3 id="step2-title">Konsolu Aç</h3>
+                    <p id="step2-desc">Sayfada sağ tıkla -> İncele -> "Console" sekmesine tıkla (veya F12'ye bas).</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3 id="step3-title">Yapıştır ve Çalıştır</h3>
+                    <p id="step3-desc">Yukarıdan kopyaladığın kodu konsola yapıştır ve Enter'a bas.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3 id="step4-title">Analizi Başlat</h3>
+                    <p id="step4-desc">Ekrana gelen panelden "Tümünü Tara" butonuna bas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Disclaimer: This tool is for educational purposes only. Use responsibly.</p>
+    </footer>
+
+    <!-- The Script Content -->
+    <textarea id="script-content">
+/**
+ * Twitter Follower Analyzer & Exporter
+ * 
+ * INSTRUCTIONS:
+ * 1. Go to your Twitter/X Followers page (e.g., https://x.com/your_handle/followers).
+ * 2. Open the Developer Console (F12 or Right Click -> Inspect -> Console).
+ * 3. Paste this entire script into the console and press Enter.
+ * 4. Run the command: `await startTwitterAnalysis(100);` (Replace 100 with the number of followers you want to analyze).
+ * 
+ * WARNING:
+ * - This script automates scrolling. Do not interact with the page while it's running.
+ * - Use reasonable limits to avoid rate limiting (e.g., don't try 10,000 at once).
+ */
+
+const CONFIG = {
+    SCROLL_DELAY: 1500, // Time to wait after scrolling (ms)
+    MAX_RETRIES: 5,     // Max retries if no new users found
+    // Selectors (These might need updating if X changes their UI)
+    SELECTORS: {
+        USER_CELL: '[data-testid="UserCell"]',
+        USERNAME: '[data-testid="User-Name"]',
+        BIO: '[data-testid="UserCell"] div[dir="auto"]',
+        // Profile Page Selectors (for deep analysis)
+        JOIN_DATE: '[data-testid="UserProfileHeader_Items"] [data-testid="UserJoinDate"]',
+        LOCATION: '[data-testid="UserProfileHeader_Items"] [data-testid="UserLocation"]',
+    }
+};
+
+class ProfileAnalyzer {
+    async fetchProfile(username) {
+        return new Promise((resolve) => {
+            // Open a popup to the 'About' page
+            // We use a small window to be less intrusive
+            const win = window.open(`https://x.com/${username}/about`, 'analyzer_window', 'width=600,height=800');
+            
+            if (!win) {
+                console.error("Popup blocked!");
+                // Try to find the dashboard and show an error
+                const dashboard = document.getElementById('twitter-analyzer-dashboard');
+                if (dashboard) {
+                    dashboard.innerHTML = `
+                        <div style="padding: 20px; text-align: center; color: #ff4444;">
+                            <strong>⚠️ POP-UP ENGELLENDİ!</strong><br><br>
+                            Lütfen adres çubuğunun sağındaki simgeye tıklayıp<br>
+                            <strong>"İzin Ver"</strong> seçeneğini işaretleyin ve tekrar deneyin.
+                        </div>
+                    `;
+                }
+                resolve({}); // Return empty if blocked
+                return;
+            }
+
+            let attempts = 0;
+            const maxAttempts = 15; // Reduced to 15 seconds to fail faster
+            
+            const interval = setInterval(() => {
+                attempts++;
+                try {
+                    // Check if window is closed by user
+                    if (win.closed) {
+                        clearInterval(interval);
+                        resolve({ error: 'closed' });
+                        return;
+                    }
+
+                    // Check if data is loaded
+                    // We look for the specific Turkish label "Katılma tarihi" or English "Joined"
+                    const bodyText = win.document.body.innerText;
+                    if (bodyText.includes('Katılma tarihi') || bodyText.includes('Joined')) {
+                        
+                        // Data is loaded, extract it
+                        const data = this.extractFromWindow(win);
+                        
+                        // Close and finish
+                        win.close();
+                        clearInterval(interval);
+                        resolve(data);
+                    }
+                } catch (e) {
+                    // Cross-origin errors shouldn't happen on same domain, but just in case
+                }
+
+                if (attempts >= maxAttempts) {
+                    console.warn(`Timeout waiting for ${username}`);
+                    win.close();
+                    clearInterval(interval);
+                    resolve({ error: 'timeout' });
+                }
+            }, 1000); // Check every 1 second
+        });
+    }
+
+    extractFromWindow(win) {
+        try {
+            const doc = win.document;
+            
+            // Helper to find text following a specific label
+            const getValueByLabel = (labelText) => {
+                // Find all elements containing the label
+                // We use a broad search because structure varies
+                const elements = doc.querySelectorAll('span, div');
+                
+                for (let el of elements) {
+                    // Check exact text or close to it to avoid false positives
+                    if (el.innerText && el.innerText.trim() === labelText) {
+                        
+                        // Navigate up to the container (usually div[dir="ltr"])
+                        const parent = el.closest('div[dir="ltr"]');
+                        
+                        // The value is usually in the NEXT sibling container
+                        if (parent && parent.nextElementSibling) {
+                            return parent.nextElementSibling.innerText;
+                        }
+                        
+                        // Fallback: Sometimes it's just the next sibling element
+                        if (el.nextElementSibling) {
+                            return el.nextElementSibling.innerText;
+                        }
+                    }
+                }
+                return 'N/A';
+            };
+
+            // 1. Join Date
+            let joinDate = getValueByLabel('Katılma tarihi');
+            if (joinDate === 'N/A') joinDate = getValueByLabel('Joined');
+
+            // 2. Location
+            let location = getValueByLabel('Hesabın bulunduğu ülke/bölge');
+            if (location === 'N/A') location = getValueByLabel('Location');
+
+            // 3. Verified Since
+            let verifiedSince = getValueByLabel('Verified since');
+            if (verifiedSince === 'N/A') verifiedSince = getValueByLabel('tarihinden bu yana');
+
+            // 4. Connection Method
+            let connection = getValueByLabel('Şunun aracılığıyla bağlandı:');
+            if (connection === 'N/A') connection = getValueByLabel('Şunun aracılığıyla bağlandı');
+
+            // 5. Username Changes
+            let usernameChanges = '0';
+            const allText = doc.body.innerText;
+            // Look for "2 kullanıcı adı değişikliği"
+            const changesMatch = allText.match(/(\d+)\s+kullanıcı adı değişikliği/) || allText.match(/(\d+)\s+username changes/);
+            if (changesMatch) usernameChanges = changesMatch[1];
+
+            // 6. Is Verified
+            const isVerified = allText.includes('Verified account') || allText.includes('Onaylanmış hesap') ? 'Yes' : 'No';
+
+            // 7. Following/Followers Counts
+            // They are usually links with href ending in /following and /verified_followers or /followers
+            // Structure: <a href="/user/following"><span>500</span> <span>Following</span></a>
+            let followingCount = '0';
+            let followersCount = '0';
+
+            const links = doc.querySelectorAll('a[href*="/following"], a[href*="/followers"]');
+            links.forEach(link => {
+                const text = link.innerText;
+                if (text.includes('Takip edilen') || text.includes('Following')) {
+                    followingCount = text.split(' ')[0]; // "500 Following" -> "500"
+                } else if (text.includes('Takipçi') || text.includes('Followers')) {
+                    followersCount = text.split(' ')[0];
+                }
+            });
+
+            return {
+                joinDate,
+                location,
+                verifiedSince,
+                connection,
+                usernameChanges,
+                isVerified,
+                followingCount,
+                followersCount
+            };
+
+        } catch (e) {
+            console.error("Error extracting from window:", e);
+            return {};
+        }
+    }
+    
+    // Legacy method kept for reference but unused
+    extractFromHtml(html) { return {}; }
+}
+
+class FollowerCollector {
+    constructor() {
+        this.followers = new Map(); // Use Map to avoid duplicates
+        this.scrolling = false;
+    }
+
+    async sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    extractUserData(userCell) {
+        try {
+            // Fallback: Get all text and find the handle
+            const text = userCell.innerText;
+            const lines = text.split('\n');
+            
+            // Find the handle (starts with @)
+            const handleIndex = lines.findIndex(line => line.startsWith('@'));
+            
+            if (handleIndex === -1) return null; // Not a user cell or invalid
+            
+            const handle = lines[handleIndex];
+            const displayName = lines[handleIndex - 1] || handle; // Fallback to handle if name missing
+
+            return {
+                displayName,
+                handle,
+                profileUrl: `https://x.com/${handle.replace('@', '')}`,
+                scrapedAt: new Date().toISOString()
+            };
+        } catch (e) {
+            console.error("Error extracting user data:", e);
+            return null;
+        }
+    }
+
+    async scrollAndCollect(targetCount) {
+        console.log(`Starting collection of ${targetCount} followers...`);
+        let retries = 0;
+        let previousHeight = 0;
+
+        while (this.followers.size < targetCount && retries < CONFIG.MAX_RETRIES) {
+            // 1. Scrape current view
+            const cells = document.querySelectorAll(CONFIG.SELECTORS.USER_CELL);
+            let newFound = 0;
+
+            cells.forEach(cell => {
+                const userData = this.extractUserData(cell);
+                if (userData && !this.followers.has(userData.handle)) {
+                    this.followers.set(userData.handle, userData);
+                    newFound++;
+                }
+            });
+
+            console.log(`Collected: ${this.followers.size} / ${targetCount} (Found ${newFound} new in this batch)`);
+
+            // 2. Scroll down
+            window.scrollTo(0, document.body.scrollHeight);
+            await this.sleep(CONFIG.SCROLL_DELAY);
+
+            // 3. Check progress
+            const currentHeight = document.body.scrollHeight;
+            if (currentHeight === previousHeight && newFound === 0) {
+                retries++;
+                console.log(`No new content... Retry ${retries}/${CONFIG.MAX_RETRIES}`);
+            } else {
+                retries = 0;
+                previousHeight = currentHeight;
+            }
+        }
+
+        console.log("Collection finished!");
+        return Array.from(this.followers.values());
+    }
+}
+
+class DashboardRenderer {
+    constructor() {
+        this.container = null;
+        this.data = [];
+    }
+
+    calculateStats(data) {
+        const stats = {
+            locations: {},
+            changes: {},
+            connections: {}
+        };
+
+        data.forEach(user => {
+            // Location
+            const loc = user.location || 'Bilinmiyor';
+            stats.locations[loc] = (stats.locations[loc] || 0) + 1;
+
+            // Username Changes
+            const change = user.usernameChanges || '0';
+            stats.changes[change] = (stats.changes[change] || 0) + 1;
+
+            // Connection
+            const conn = user.connection || 'Bilinmiyor';
+            stats.connections[conn] = (stats.connections[conn] || 0) + 1;
+        });
+
+        return stats;
+    }
+
+    createOverlay() {
+        if (this.container) return;
+
+        this.container = document.createElement('div');
+        this.container.id = 'twitter-analyzer-dashboard';
+        this.container.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 16px;
+            z-index: 9999;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        `;
+        document.body.appendChild(this.container);
+    }
+
+    renderInitial() {
+        this.createOverlay();
+        this.container.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <h2 style="font-size: 18px; font-weight: bold; margin: 0 0 10px 0;">Twitter Analizcisi</h2>
+                <p style="font-size: 12px; color: #aaa;">Lütfen bir işlem seçin:</p>
+                
+                <button id="btn-scan-all" style="padding: 10px; background: #1d9bf0; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    🚀 Tüm Takipçileri Tara
+                </button>
+                
+                <button id="btn-scan-50" style="padding: 10px; background: #333; color: white; border: 1px solid #555; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    🧪 Test (İlk 50 Kişi)
+                </button>
+
+                <div style="margin-top: 10px; font-size: 11px; color: #666;">
+                    * "Tümünü Tara" seçeneği listenin sonuna kadar gider.
+                </div>
+            </div>
+        `;
+
+        document.getElementById('btn-scan-all').onclick = () => startTwitterAnalysis(Infinity, true);
+        document.getElementById('btn-scan-50').onclick = () => startTwitterAnalysis(50, true);
+    }
+
+    renderProgress(current, total, status = 'Analiz ediliyor...') {
+        this.createOverlay();
+        // Calculate percentage
+        const percent = total > 0 && total !== Infinity ? Math.round((current / total) * 100) : 0;
+        
+        this.container.innerHTML = `
+            <div style="text-align: center;">
+                <h3 style="font-size: 16px; margin-bottom: 10px;">${status}</h3>
+                <div style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">${current} / ${total === Infinity ? '?' : total}</div>
+                <div style="font-size: 12px; color: #aaa; margin-bottom: 15px;">Kişi Tarandı</div>
+                
+                <div style="background: #333; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 15px;">
+                    <div style="background: #00ba7c; height: 100%; width: ${percent}%"></div>
+                </div>
+
+                <button id="btn-stop" style="padding: 8px 20px; background: #f4212e; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    🛑 Durdur
+                </button>
+            </div>
+        `;
+        
+        document.getElementById('btn-stop').onclick = () => {
+            window.analyzerAborted = true;
+            this.container.innerHTML += `<div style="color: #f4212e; margin-top: 10px;">Durduruluyor...</div>`;
+        };
+    }
+
+    render(data) {
+        this.data = data;
+        this.createOverlay();
+        const stats = this.calculateStats(data);
+        const total = data.length;
+
+        const generateBar = (label, count) => {
+            const percent = ((count / total) * 100).toFixed(1);
+            return `
+                <div style="margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px;">
+                        <span>${label}</span>
+                        <span>${count} (%${percent})</span>
+                    </div>
+                    <div style="background: #333; height: 6px; border-radius: 3px; overflow: hidden;">
+                        <div style="background: #1d9bf0; height: 100%; width: ${percent}%"></div>
+                    </div>
+                </div>
+            `;
+        };
+
+        const renderSection = (title, statObj) => {
+            const sorted = Object.entries(statObj).sort((a, b) => b[1] - a[1]).slice(0, 5); // Top 5
+            return `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px;">${title}</h3>
+                    ${sorted.map(([k, v]) => generateBar(k, v)).join('')}
+                </div>
+            `;
+        };
+
+        this.container.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="font-size: 18px; font-weight: bold; margin: 0;">Analiz (${total})</h2>
+                <button onclick="document.getElementById('twitter-analyzer-dashboard').remove()" style="background: none; border: none; color: #666; cursor: pointer; font-size: 16px;">✕</button>
+            </div>
+            
+            <!-- STATS -->
+            <div>
+                ${renderSection('🌍 Ülke / Bölge', stats.locations)}
+                ${renderSection('🔄 Kullanıcı Adı Değişikliği', stats.changes)}
+                ${renderSection('📱 Bağlantı Yöntemi', stats.connections)}
+                ${renderSection('✅ Onaylı Hesap', { 'Evet': data.filter(u => u.isVerified === 'Yes').length, 'Hayır': data.filter(u => u.isVerified === 'No').length })}
+            </div>
+
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #333; display: flex; gap: 10px;">
+                <button id="btn-download-csv" style="flex: 1; padding: 8px; background: #1d9bf0; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">CSV İndir</button>
+                <button id="btn-restart" style="flex: 1; padding: 8px; background: #333; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">Yeni Analiz</button>
+            </div>
+
+            <div style="margin-top: 15px; text-align: center; font-size: 11px; color: #666;">
+                Teşekkür etmek isterseniz: <a href="https://x.com/tufankoc00" target="_blank" style="color: #1d9bf0; text-decoration: none;">@tufankoc00</a>
+            </div>
+        `;
+
+        document.getElementById('btn-download-csv').onclick = () => {
+            const exporter = new DataExporter();
+            exporter.downloadCSV(this.data);
+        };
+        
+        document.getElementById('btn-restart').onclick = () => {
+            this.renderInitial();
+        };
+    }
+}
+
+class DataExporter {
+    convertToCSV(data) {
+        if (!data || data.length === 0) return '';
+        
+        // Get all unique keys from all objects
+        const allKeys = new Set();
+        data.forEach(row => Object.keys(row).forEach(k => allKeys.add(k)));
+        const headers = Array.from(allKeys);
+
+        const rows = data.map(row => 
+            headers.map(header => {
+                const val = row[header] || '';
+                return `"${String(val).replace(/"/g, '""')}"`;
+            }).join(',')
+        );
+
+        return `${headers.join(',')}\n${rows.join('\n')}`;
+    }
+
+    downloadCSV(data, filename = 'twitter_followers.csv') {
+        const csv = this.convertToCSV(data);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        
+        if (navigator.msSaveBlob) { // IE 10+
+            navigator.msSaveBlob(blob, filename);
+        } else {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+}
+
+// Global Abort Flag
+window.analyzerAborted = false;
+
+// Main Function exposed to user
+async function startTwitterAnalysis(count = 50, deepAnalyze = true) {
+    window.analyzerAborted = false;
+    const collector = new FollowerCollector();
+    const analyzer = new ProfileAnalyzer();
+    const dashboard = new DashboardRenderer();
+
+    // Check for saved session
+    const savedData = localStorage.getItem('twitter_analyzer_progress');
+    let users = [];
+    let startIndex = 0;
+
+    if (savedData) {
+        try {
+            const parsed = JSON.parse(savedData);
+            // Ask user if they want to resume
+            if (confirm(`Önceki oturumdan ${parsed.users.length} kişi bulundu. Kaldığınız yerden devam etmek ister misiniz?`)) {
+                users = parsed.users;
+                startIndex = parsed.lastIndex || 0;
+                console.log("Resuming session from index", startIndex);
+            } else {
+                localStorage.removeItem('twitter_analyzer_progress');
+            }
+        } catch (e) {
+            console.error("Error parsing saved data", e);
+        }
+    }
+
+    // 1. Collect Users (Only if not resuming or if users list is empty)
+    if (users.length === 0) {
+        dashboard.renderProgress(0, count, 'Kullanıcılar Toplanıyor...');
+        
+        // Monkey-patch collector log to update UI
+        const originalLog = console.log;
+        const updateCollectionUI = (collected) => {
+            dashboard.renderProgress(collected, count, 'Kullanıcılar Listeden Toplanıyor...');
+        };
+
+        users = await collector.scrollAndCollect(count);
+        
+        if (window.analyzerAborted) {
+            dashboard.renderInitial();
+            return;
+        }
+
+        if (users.length === 0) {
+            alert("Hiç kullanıcı bulunamadı. Lütfen Takipçiler sayfasında olduğunuzdan emin olun.");
+            dashboard.renderInitial();
+            return;
+        }
+        
+        // Initial Save
+        localStorage.setItem('twitter_analyzer_progress', JSON.stringify({ users, lastIndex: 0 }));
+    }
+
+    // 2. Deep Analysis (Optional)
+    if (deepAnalyze) {
+        console.log(`Starting Deep Analysis for ${users.length} users...`);
+        let consecutiveErrors = 0;
+        const MAX_CONSECUTIVE_ERRORS = 5;
+
+        for (let i = startIndex; i < users.length; i++) {
+            if (window.analyzerAborted) break;
+
+            // Check Circuit Breaker
+            if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+                alert("⚠️ Çok fazla hata alındı (Twitter limitleri). Derin analiz durduruluyor. Mevcut verilerle devam ediliyor.");
+                break;
+            }
+
+            const user = users[i];
+            // Skip if already analyzed (in case of resume)
+            if (user.joinDate) continue;
+
+            if (user.handle) {
+                const username = user.handle.replace('@', '');
+                
+                dashboard.renderProgress(i + 1, users.length, `Analiz Ediliyor: ${username}`);
+
+                // Smart Delay: 2-5 seconds normally
+                await collector.sleep(2000 + Math.random() * 3000); 
+                
+                const deepData = await analyzer.fetchProfile(username);
+                
+                // Check for errors/timeouts
+                if (deepData.error === 'timeout' || deepData.error === 'closed') {
+                    consecutiveErrors++;
+                    console.warn(`Timeout detected (${consecutiveErrors}).`);
+                    
+                    // If we hit a timeout, wait a bit
+                    for (let s = 10; s > 0; s--) {
+                        if (window.analyzerAborted) break;
+                        dashboard.renderProgress(i + 1, users.length, `⚠️ Hata (${consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS}). Bekleniyor: ${s}s`);
+                        await collector.sleep(1000);
+                    }
+                } else {
+                    consecutiveErrors = 0; // Reset on success
+                    // Merge data
+                    users[i] = { ...user, ...deepData };
+                    
+                    // Save Progress every 5 users
+                    if (i % 5 === 0) {
+                        localStorage.setItem('twitter_analyzer_progress', JSON.stringify({ users, lastIndex: i + 1 }));
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Render Final Dashboard
+    dashboard.render(users);
+    console.log(`Successfully analyzed ${users.length} followers.`);
+}
+
+// Auto-Init
+(function init() {
+    const dashboard = new DashboardRenderer();
+    dashboard.renderInitial();
+    console.log("Twitter Analyzer Ready!");
+})();
+    </textarea>
+
+    <script>
+        const translations = {
+            tr: {
+                title: "Twitter Analizcisi",
+                subtitle: "Takipçilerinizi analiz edin, filtreleyin ve yönetin.",
+                howTo: "Nasıl Kullanılır?",
+                step1Title: "Takipçiler Sayfasına Git",
+                step1Desc: "Twitter (X) hesabına gir ve 'Takipçiler' sayfasına git.",
+                step2Title: "Konsolu Aç",
+                step2Desc: "Sayfada sağ tıkla -> İncele -> 'Console' sekmesine tıkla (veya F12'ye bas).",
+                step3Title: "Yapıştır ve Çalıştır",
+                step3Desc: "Yukarıdan kopyaladığın kodu konsola yapıştır ve Enter'a bas.",
+                step4Title: "Analizi Başlat",
+                step4Desc: "Ekrana gelen panelden 'Tümünü Tara' butonuna bas.",
+                copyBtn: "📋 Kodu Kopyala",
+                copied: "✅ Kopyalandı!"
+            },
+            en: {
+                title: "Twitter Analyzer",
+                subtitle: "Analyze, filter, and manage your followers.",
+                howTo: "How to Use?",
+                step1Title: "Go to Followers Page",
+                step1Desc: "Log in to Twitter (X) and go to your 'Followers' page.",
+                step2Title: "Open Console",
+                step2Desc: "Right-click anywhere -> Inspect -> Click 'Console' tab (or press F12).",
+                step3Title: "Paste and Run",
+                step3Desc: "Paste the code copied above into the console and press Enter.",
+                step4Title: "Start Analysis",
+                step4Desc: "Click 'Scan All' on the panel that appears.",
+                copyBtn: "📋 Copy Code",
+                copied: "✅ Copied!"
+            }
+        };
+
+        let currentLang = 'tr';
+
+        function setLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+
+            document.getElementById('title').innerText = t.title;
+            document.getElementById('subtitle').innerText = t.subtitle;
+            document.getElementById('how-to-title').innerText = t.howTo;
+            
+            document.getElementById('step1-title').innerText = t.step1Title;
+            document.getElementById('step1-desc').innerText = t.step1Desc;
+            
+            document.getElementById('step2-title').innerText = t.step2Title;
+            document.getElementById('step2-desc').innerText = t.step2Desc;
+            
+            document.getElementById('step3-title').innerText = t.step3Title;
+            document.getElementById('step3-desc').innerText = t.step3Desc;
+            
+            document.getElementById('step4-title').innerText = t.step4Title;
+            document.getElementById('step4-desc').innerText = t.step4Desc;
+            
+            document.getElementById('copy-btn').innerText = t.copyBtn;
+
+            // Update buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+        }
+
+        function copyCode() {
+            const code = document.getElementById('script-content').value;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const originalText = translations[currentLang].copyBtn;
+                btn.innerText = translations[currentLang].copied;
+                btn.style.background = '#00ba7c';
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = '#1d9bf0';
+                }, 2000);
+            });
+        }
+
+        // Show preview of code
+        const fullCode = document.getElementById('script-content').value;
+        const preview = fullCode.split('\n').slice(0, 15).join('\n') + '\n...';
+        document.getElementById('code-preview').innerText = preview;
+
+    </script>
+</body>
+</html>
